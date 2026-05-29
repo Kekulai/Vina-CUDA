@@ -1388,11 +1388,15 @@ __device__ inline void get_to_minus_update(change_cl* a, change_cl* b, const int
 		a->orientation[1] = -b->orientation[1];
 		a->orientation[2] = -b->orientation[2];
 	
-	for (int i = 0; i < MAX_NUM_OF_LIG_TORSION; i += 2) {
+	// Iterate each array with its own bound. The original combined loop indexed
+	// flex_torsion with the lig_torsion bound (MAX_NUM_OF_LIG_TORSION = 48), which
+	// is out of bounds since MAX_NUM_OF_FLEX_TORSION = 1. Silent corruption of
+	// neighbouring __shared__ vars on older arches; fatal __shared__ OOB on Blackwell.
+	for (int i = 0; i < MAX_NUM_OF_LIG_TORSION; i++) {
 		a->lig_torsion[i] = -b->lig_torsion[i];
-		a->lig_torsion[i+1] = -b->lig_torsion[i+1];
+	}
+	for (int i = 0; i < MAX_NUM_OF_FLEX_TORSION; i++) {
 		a->flex_torsion[i] = -b->flex_torsion[i];
-		a->lig_torsion[i+1] = -b->lig_torsion[i+1];
 	}
 	
 }
